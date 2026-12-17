@@ -1,0 +1,102 @@
+{
+  "title": "Muzeycha — Abbosbekning Tug'ilgan Kuni 🎉",
+  "theme": "sakura",
+  "mascot": "penguin",
+  "music": "/assets/muzeycha.mp3",
+  "marry_me_text": "HAPPY BIRTHDAY",
+  "music_volume": 0.5,
+  "photos": [
+    {
+      "id": 1,
+      "src": "/uploads/photo_1794854569786_2025_05_10_14_50_43_IMG_2855.MP4",
+      "title": "Unutilmas lahza",
+      "description": "Bahor faslining eng yorqin va baxtli kuni",
+      "date": "2026",
+      "isVideo": true
+    },
+    {
+      "id": 2,
+      "src": "/uploads/photo_1794854150992_2024_05_29_00_05_07_IMG_4592.MP4",
+      "title": "Qalb quvonchi",
+      "description": "Bog'lar bag'rida o'tgan ajoyib damlar",
+      "date": "2026",
+      "isVideo": true
+    },
+    {
+      "id": 3,
+      "src": "/uploads/photo_1794854606114_2025_05_09_10_29_04_IMG_0189.JPG",
+      "title": "Baxtli tabassum",
+      "description": "Har bir kuning shunday quvonchli o'tsin",
+      "date": "2026",
+      "isVideo": false
+    },
+    {
+      "id": 4,
+      "src": "/uploads/photo_1794854611602_2025_05_09_10_29_00_IMG_0188.JPG",
+      "title": "Tabiat quchog'ida",
+      "description": "Yozgi salqin kechada birga sayr qilganimizda",
+      "date": "2026",
+      "isVideo": false
+    },
+    {
+      "id": 5,
+      "src": "/uploads/photo_1794854613508_2025_05_09_10_29_08_IMG_0190.JPG",
+      "title": "Sehrli oqshom",
+      "description": "Yulduzlar ostida aytilgan eng samimiy tilaklar",
+      "date": "2026",
+      "isVideo": false
+    },
+    {
+      "id": 6,
+      "src": "/uploads/photo_1794854615880_2025_05_09_10_29_15_IMG_0192.JPG",
+      "title": "Eng qadrli insonim",
+      "description": "Har doim menga quvvat va ilhom bag'ishlaysan",
+      "date": "2026",
+      "isVideo": false
+    },
+    {
+      "id": 7,
+      "src": "/assets/photos/photo_7.jpg",
+      "title": "Orzular sari",
+      "description": "Birgalikda katta maqsadlar sari odimlamoqdamiz",
+      "date": "2026"
+    },
+    {
+      "id": 8,
+      "src": "/uploads/photo_1797435079738_image_2026-10-28_21-40-03.png",
+      "title": "Guldasta va muhabbat",
+      "description": "Sen uchun yaratilgan ushbu kichik mo'jiza",
+      "date": "2026",
+      "isVideo": false
+    },
+    {
+      "id": 9,
+      "src": "/assets/photos/photo_9.jpg",
+      "title": "Yurakdagi mehr",
+      "description": "Sen mening hayotimning eng chiroyli mazmunisan",
+      "date": "2026"
+    },
+    {
+      "id": 10,
+      "src": "/assets/photos/photo_10.jpg",
+      "title": "Abadiy birga",
+      "description": "Bizning muhabbat tariximiz abadiy davom etadi",
+      "date": "2026"
+    }
+  ],
+  "wedding_details": {
+    "groom_name": "Abbosbek",
+    "bride_name": "",
+    "date": "2026-yil 18-noyabr, 18:00",
+    "venue_name": "«Rayhon» tantanalar saroyi",
+    "venue_address": "Toshkent shahri, Amir Temur shoh ko'chasi",
+    "card_number": "5614 6818 7453 3403",
+    "card_holder": "Odiljonov Abbosbek",
+    "yandex_map_url": "https://yandex.uz/map-widget/v1/?ll=69.2401,41.2995&z=15&pt=69.2401,41.2995,pm2rdm",
+    "yandex_taxi_url": "https://3.redirect.appmetrica.yandex.com/route?end-lat=41.2995&end-lon=69.2401&app=taxi",
+    "invitation_text": "Qadrdon do'stimiz! Sizni aziz insonimiz Odiljonov Abbosbekning tavallud ayyomi (tug'ilgan kuni) munosabati bilan yoziladigan bayram dasturxonimizga lutfan taklif etamiz! Sizning samimiy tilaklaringiz va tashrifingiz bizning bayramona quvonchimizga cheksiz fayz bag'ishlaydi.",
+    "person_name": "Abbosbek",
+    "full_name": "Odiljonov Abbosbek",
+    "event_type": "birthday"
+  }
+}

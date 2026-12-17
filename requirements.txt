@@ -1,0 +1,3 @@
+# Muzeycha 3D Virtual Muzey platformasi
+# Ushbu loyiha Python standart kutubxonalari asosida ishlaydi (hech qanday qo'shimcha pip kutubxonalari talab qilinmaydi).
+# Python 3.10+ tavsiya etiladi.

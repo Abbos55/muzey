@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#efe9df">
+  <title>Muzeycha — Rasmlaringizdan 3D Muzey</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏛️</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-logo">🏛️ Muzeycha</div>
+    <div class="loading-sub">3D Virtual Muzey yuklanmoqda...</div>
+    <div class="loading-spinner"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-msg" class="toast-msg">Xabarnoma</div>
+
+  <!-- 3D Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Quick Action HUD Tools (Left Side Dock) -->
+  <div class="hud-actions-bar">
+    <button id="btn-camera-flip" class="btn-hud-tool" title="Kamerani aylantirish (Old/Orqa - F)">
+      <span>🔄 Burish</span>
+    </button>
+    <button id="btn-pov-toggle" class="btn-hud-tool" title="Nigohni o'zgartirish (V)">
+      <span>👁️ 3-shaxs</span>
+    </button>
+    <button id="btn-snapshot" class="btn-hud-tool" title="Esdalik rasmini yuklab olish">
+      <span>📸 Surat</span>
+    </button>
+    <button id="btn-settings" class="btn-hud-tool" title="Boshqaruv tezligi">
+      <span>⚙️ Tezlik</span>
+    </button>
+  </div>
+
+  <!-- Settings Drawer (Speed & Sensitivity) -->
+  <div id="settings-drawer" class="settings-drawer">
+    <div class="slider-group">
+      <div class="slider-label-row">
+        <span>Yurish tezligi</span>
+        <span id="val-speed">2.4 m/s</span>
+      </div>
+      <input type="range" id="slider-speed" class="hud-slider" min="1.2" max="4.5" step="0.2" value="2.4" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label-row">
+        <span>Kamera sezgirligi</span>
+        <span id="val-sens">2.2</span>
+      </div>
+      <input type="range" id="slider-sens" class="hud-slider" min="0.8" max="4.0" step="0.2" value="2.2" />
+    </div>
+  </div>
+
+  <!-- 3-Room Minimap Radar -->
+  <div class="minimap-container">
+    <canvas id="minimap-canvas" width="100" height="140"></canvas>
+  </div>
+
+  <!-- In-World Onboarding & Watermark (Matching Screenshot) -->
+  <div id="onboarding-guide" class="onboarding-guide">
+    <div class="brand-watermark">
+      <div class="brand-logo-icon">
+        <svg width="68" height="64" viewBox="0 0 72 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Left peach card -->
+          <rect x="11" y="14" width="22" height="26" rx="3.5" transform="rotate(-18 11 14)" fill="#fb923c" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="16" cy="22" r="3.5" fill="#ffffff" fill-opacity="0.8"/>
+          <!-- Right coral card -->
+          <rect x="42" y="7" width="22" height="26" rx="3.5" transform="rotate(18 42 7)" fill="#f43f5e" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="55" cy="22" r="3.5" fill="#ffffff" fill-opacity="0.8"/>
+          <!-- Center blue card -->
+          <rect x="25" y="4" width="22" height="27" rx="3.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.8"/>
+          <circle cx="36" cy="14" r="4.5" fill="#ffffff"/>
+          <!-- Museum roof -->
+          <path d="M36 22L12 36H60L36 22Z" fill="#38261a" stroke="#ffffff" stroke-width="1.2"/>
+          <rect x="18" y="34.5" width="36" height="3" rx="1.5" fill="#fdfcf8"/>
+          <!-- Museum walls & columns -->
+          <rect x="19" y="37" width="34" height="22" rx="2" fill="#2d1e15"/>
+          <rect x="22" y="38" width="5.5" height="19" rx="1.5" fill="#fbf5ea"/>
+          <rect x="44.5" y="38" width="5.5" height="19" rx="1.5" fill="#fbf5ea"/>
+          <!-- Center doorway with photo -->
+          <rect x="31" y="39" width="10" height="18" rx="2" fill="#fef08a"/>
+          <rect x="33" y="42" width="6" height="8" rx="1" fill="#f59e0b"/>
+          <!-- Base -->
+          <rect x="16" y="58" width="40" height="4.5" rx="2" fill="#fdfcf8"/>
+        </svg>
+      </div>
+      <div class="brand-domain-text">muzeycha.uz</div>
+    </div>
+    <div class="guide-text-lines">
+      <p>O'ngdagi doira bilan yuring · ekranni surib aylantiring</p>
+      <p>Rasmga bosing — yaqindan ko'rasiz · videolar yaqinlashsangiz qo'yiladi</p>
+    </div>
+  </div>
+
+  <!-- Main UI Layer -->
+  <div class="ui-layer">
+    <!-- Top Header (Exact Match to Screenshot) -->
+    <header class="top-header">
+      <div class="header-left">
+        <button id="btn-back" class="btn-top-back" title="Orqaga">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button id="btn-edit-museum" class="pill-btn-white btn-edit-museum" title="Muzeychani o'zgartirish">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span class="btn-edit-text-block">
+            <span>Muzeychani</span>
+            <span>o'zgartirish</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-share" class="btn-pill-share-coral" title="Ulashish">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+          <span>Ulashish</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom Controls Bar (Matching Screenshot) -->
+    <footer class="bottom-controls">
+      <div class="bottom-left-group">
+        <button id="btn-sound" class="btn-sound-round" title="Fon musiqasi">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </button>
+        <div id="photos-count-badge" class="badge-photos-pill">
+          👁 0 / 10
+        </div>
+        <button id="btn-auto-tour" class="btn-tour-pill" title="Kinematik Avto-sayr">
+          <span>▶</span> <span>Sayohat</span>
+        </button>
+      </div>
+
+      <!-- Virtual Analog Joystick (Right Side from Screenshot) -->
+      <div id="joystick-zone" class="joystick-zone">
+        <div class="joystick-base">
+          <div class="joystick-knob"></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Museum Customizer Modal -->
+  <div id="editor-modal" class="modal-backdrop">
+    <div class="modal-container">
+      <div class="modal-top-bar">
+        <div class="modal-headline">Преобразование музея</div>
+        <button id="close-editor-btn" class="modal-close-round">✕</button>
+      </div>
+
+      <!-- Tab Pill Row (Sahna, Qahramon, Nom, Rasmlar) -->
+      <div class="modal-tabs-pill-row">
+        <button class="modal-tab-item active" data-tab="tab-sahna">Sahna</button>
+        <button class="modal-tab-item" data-tab="tab-qahramon">Qahramon</button>
+        <button class="modal-tab-item" data-tab="tab-nom">Nom</button>
+        <button class="modal-tab-item" data-tab="tab-rasmlar">Rasm / Video</button>
+      </div>
+
+      <div class="modal-content-scroll">
+        <!-- Tab 1: Sahna (10 Themes Grid) -->
+        <div id="tab-sahna" class="tab-page-content">
+          <div class="section-caption-title">Muzey qanday ko'rinadi? (Kak vyglyadit muzey?)</div>
+          <div id="themes-cards-grid" class="themes-grid-layout"></div>
+        </div>
+
+        <!-- Tab 2: Qahramon (Mascots: Boy, Girl, Penguin, Bear, Robot) -->
+        <div id="tab-qahramon" class="tab-page-content" style="display:none;">
+          <div class="section-caption-title">3D Qahramonni tanlang</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px;">
+            <div class="theme-preview-card mascot-card selected" data-mascot="boy" style="padding: 14px; text-align: center;">
+              <div style="font-size: 34px; margin-bottom: 4px;">👦</div>
+              <div class="theme-name-text">Yigit</div>
+              <div class="theme-sub-text">Qora kostyum</div>
+            </div>
+            <div class="theme-preview-card mascot-card" data-mascot="girl" style="padding: 14px; text-align: center;">
+              <div style="font-size: 34px; margin-bottom: 4px;">👧</div>
+              <div class="theme-name-text">Qiz bola</div>
+              <div class="theme-sub-text">Chiroyli libos</div>
+            </div>
+            <div class="theme-preview-card mascot-card" data-mascot="penguin" style="padding: 14px; text-align: center;">
+              <div style="font-size: 34px; margin-bottom: 4px;">🐧</div>
+              <div class="theme-name-text">Pingvin</div>
+              <div class="theme-sub-text">Polaponcha</div>
+            </div>
+            <div class="theme-preview-card mascot-card" data-mascot="bear" style="padding: 14px; text-align: center;">
+              <div style="font-size: 34px; margin-bottom: 4px;">🧸</div>
+              <div class="theme-name-text">Ayiqcha</div>
+              <div class="theme-sub-text">Yumshoq ayiq</div>
+            </div>
+            <div class="theme-preview-card mascot-card" data-mascot="robot" style="padding: 14px; text-align: center;">
+              <div style="font-size: 34px; margin-bottom: 4px;">🤖</div>
+              <div class="theme-name-text">Robot</div>
+              <div class="theme-sub-text">Kiber uslub</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Nom & To'y Tafsilotlari -->
+        <div id="tab-nom" class="tab-page-content" style="display:none;">
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+              <label style="display:block; font-size: 13px; font-weight:600; margin-bottom:5px;">Muzey nomi / Bag'ishlov</label>
+              <input type="text" id="input-museum-title" style="width:100%; height:42px; border-radius:11px; border:1.5px solid #ecdcc8; padding:0 14px; outline:none; font-size:13.5px;" placeholder="Masalan: Madinaxon uchun, Baxtli xotiralar..." />
+            </div>
+            <div>
+              <label style="display:block; font-size: 13px; font-weight:600; margin-bottom:5px;">Zal oxiridagi 3D yozuv</label>
+              <input type="text" id="input-marry-text" style="width:100%; height:42px; border-radius:11px; border:1.5px solid #ecdcc8; padding:0 14px; outline:none; font-size:13.5px;" placeholder="MARRY ME, SEVAMAN, TABRIKLAYMAN..." />
+            </div>
+
+            <div style="background:#fdf9f4; border:1px solid #ebdccb; border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;">
+              <div style="font-size:13.5px; font-weight:700; color:#881337; display:flex; align-items:center; gap:6px;">
+                <span>🤵👰</span> <span>To'y marosimi tafsilotlari</span>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div>
+                  <label style="font-size:11.5px; color:#666; font-weight:600;">Kuyov ismi</label>
+                  <input type="text" id="input-wedding-groom" style="width:100%; height:36px; border-radius:8px; border:1px solid #e0d2c1; padding:0 10px; font-size:12.5px;" placeholder="Sardor" />
+                </div>
+                <div>
+                  <label style="font-size:11.5px; color:#666; font-weight:600;">Kelin ismi</label>
+                  <input type="text" id="input-wedding-bride" style="width:100%; height:36px; border-radius:8px; border:1px solid #e0d2c1; padding:0 10px; font-size:12.5px;" placeholder="Dilnoza" />
+                </div>
+              </div>
+              <div>
+                <label style="font-size:11.5px; color:#666; font-weight:600;">Sana va vaqt</label>
+                <input type="text" id="input-wedding-date" style="width:100%; height:36px; border-radius:8px; border:1px solid #e0d2c1; padding:0 10px; font-size:12.5px;" placeholder="2026-yil 25-oktabr, 18:00" />
+              </div>
+              <div>
+                <label style="font-size:11.5px; color:#666; font-weight:600;">To'yxona nomi va manzili</label>
+                <input type="text" id="input-wedding-venue" style="width:100%; height:36px; border-radius:8px; border:1px solid #e0d2c1; padding:0 10px; font-size:12.5px;" placeholder="«Yakkasaroy» to'yxonasi, Toshkent" />
+              </div>
+              <div>
+                <label style="font-size:11.5px; color:#666; font-weight:600;">Sovg'a uchun karta raqami (Click / Payme)</label>
+                <input type="text" id="input-wedding-card" style="width:100%; height:36px; border-radius:8px; border:1px solid #e0d2c1; padding:0 10px; font-size:12.5px;" placeholder="5614 6818 7453 3403" />
+              </div>
+              <div>
+                <label style="font-size:11.5px; color:#666; font-weight:600;">Karta egasi</label>
+                <input type="text" id="input-wedding-cardholder" style="width:100%; height:36px; border-radius:8px; border:1px solid #e0d2c1; padding:0 10px; font-size:12.5px;" placeholder="Odiljonov Abbosbek" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Rasmlar -->
+        <div id="tab-rasmlar" class="tab-page-content" style="display:none;">
+          <div class="section-caption-title">Devorlarga rasm va videolarni yuklang (videolar yaqinlashganda qo'yiladi 🎬)</div>
+          <div id="photos-editor-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px;"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Button -->
+      <div class="modal-bottom-action">
+        <button id="btn-save-museum" class="btn-black-pill-full">
+          Изменения готовы (O'zgarishlar tayyor)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div id="photo-lightbox" class="photo-lightbox">
+    <div class="lightbox-header">
+      <div id="lightbox-counter" style="font-weight:700;">1 / 10</div>
+      <button id="close-lightbox-btn" class="modal-close-round" style="background:rgba(255,255,255,0.2); color:#fff;">✕</button>
+    </div>
+
+    <div class="lightbox-body">
+      <button id="lightbox-prev-btn" class="lightbox-nav-btn lightbox-prev">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <div style="position:relative; display:flex; align-items:center; justify-content:center;">
+        <img id="lightbox-img" class="lightbox-img" src="" alt="Photo" />
+        <video id="lightbox-video" class="lightbox-img" src="" controls playsinline style="display:none; max-width:90vw; max-height:75vh; border-radius:12px;"></video>
+      </div>
+      <button id="lightbox-next-btn" class="lightbox-nav-btn lightbox-next">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+
+    <div class="lightbox-footer">
+      <div id="lightbox-title" style="font-size:18px; font-weight:700;">Sarlavha</div>
+      <div id="lightbox-desc" style="font-size:13.5px; opacity:0.8;">Tavsif</div>
+      <button id="btn-lightbox-like" class="btn-like-heart">
+        <span>❤️</span>
+        <span id="lightbox-likes-count">15</span>
+        <span>Yoqdi</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div id="share-modal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 460px;">
+      <div class="modal-top-bar">
+        <div class="modal-headline">Yaqiningizga ulashing 💌</div>
+        <button id="close-share-btn" class="modal-close-round">✕</button>
+      </div>
+      <div style="padding: 24px; text-align: center;">
+        <div style="font-size: 44px; margin-bottom: 10px;">🎁</div>
+        <p style="font-size: 13.5px; color: #666; margin-bottom: 20px;">
+          Yaqiningiz havolani ochishi bilan 3 ta xonali 3D zalda yurib, barcha fotosuratlaringizni tomosha qilishi mumkin.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button id="btn-copy-link" class="btn-black-pill-full" style="height:44px; font-size:14px;">
+            Havolani nusxalash 📋
+          </button>
+          <button id="btn-share-tg" class="btn-black-pill-full" style="height:44px; font-size:14px; background:#0088cc;">
+            Telegram orqali yuborish ✈️
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Proximity Action Pill -->
+  <div id="proximity-action-pill" class="proximity-action-pill" style="display:none;">
+    <span id="proximity-pill-icon" class="proximity-pill-icon">💌</span>
+    <span id="proximity-pill-text">Taklifnomani ochish</span>
+  </div>
+
+  <!-- ATM / Click & Payme Modal -->
+  <div id="atm-modal" class="modal-backdrop">
+    <div class="modal-container atm-modal-card">
+      <div class="modal-top-bar">
+        <div class="modal-headline">
+          <span>💳</span>
+          <span>Tug'ilgan kunga sovg'a (Hadiya / Pul o'tkazish)</span>
+        </div>
+        <button id="close-atm-btn" class="modal-close-round" style="background:rgba(255,255,255,0.15); color:#fff;">✕</button>
+      </div>
+
+      <div class="atm-card-body">
+        <!-- Visual Bank Card -->
+        <div class="bank-card-visual">
+          <div class="bank-card-top">
+            <div class="card-emv-chip"></div>
+            <div class="card-system-logo">UZCARD / HUMO</div>
+          </div>
+          <div class="card-number-row">
+            <span id="atm-card-number-display">5614 6818 7453 3403</span>
+          </div>
+          <div class="card-holder-row">
+            <div>
+              <div style="font-size:10px; opacity:0.75;">Karta egasi</div>
+              <div class="card-holder-name" id="atm-card-holder-display">Odiljonov Abbosbek</div>
+            </div>
+            <div style="font-size: 22px;">💳</div>
+          </div>
+        </div>
+
+        <div style="font-size:13px; color:#9ca3af; text-align:center;">
+          Istalgan summani tanlang va to'g'ridan-to'g'ri Click ilovasi orqali to'lang:
+        </div>
+
+        <!-- Quick Amount Presets -->
+        <div class="quick-amounts-grid">
+          <button class="btn-amount-pill" data-amount="50000">50 000 so'm</button>
+          <button class="btn-amount-pill active" data-amount="100000">100 000 so'm</button>
+          <button class="btn-amount-pill" data-amount="200000">200 000 so'm</button>
+          <button class="btn-amount-pill" data-amount="500000">500 000 so'm</button>
+          <button class="btn-amount-pill" data-amount="1000000">1 000 000 so'm</button>
+          <button class="btn-amount-pill" data-amount="custom">Boshqa summa</button>
+        </div>
+
+        <div id="custom-amount-wrap" style="display:none;">
+          <input type="number" id="input-custom-amount" style="width:100%; height:40px; border-radius:10px; background:#1f2430; border:1px solid #374151; color:#fff; padding:0 12px; font-size:14px; outline:none;" placeholder="Summani kiriting (so'mda)..." />
+        </div>
+
+        <!-- Direct Payment & Copy Buttons -->
+        <div class="payment-actions-col">
+          <button id="btn-pay-click" class="btn-click-pay">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-6h2v6zm0-8h-2V7h2v2zm6 8h-2v-4h2v4zm0-6h-2v-2h2v2z"/></svg>
+            <span>Click orqali to'lash</span>
+          </button>
+          <button id="btn-pay-payme" class="btn-payme-pay">
+            <span>Payme orqali to'lash</span>
+          </button>
+          <button id="btn-copy-card-num" class="btn-copy-card-action">
+            <span>📋 Karta raqamini nusxalash</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yandex Live Location Modal -->
+  <div id="location-modal" class="modal-backdrop">
+    <div class="modal-container location-modal-card">
+      <div class="modal-top-bar" style="border-bottom: 1px solid #f3f4f6; padding: 18px 24px;">
+        <div class="modal-headline" style="color: #1f2937; font-size: 18px; font-weight: 700; display:flex; align-items:center; gap:8px;">
+          <span>📍</span>
+          <span>To'yxona manzili (Jonli xarita)</span>
+        </div>
+        <button id="close-location-btn" class="modal-close-round">✕</button>
+      </div>
+
+      <div style="padding: 20px 24px 24px;">
+        <!-- Venue Info -->
+        <div class="venue-info-card">
+          <div class="venue-name-row" id="location-venue-name">«Yakkasaroy» to'yxonasi</div>
+          <div class="venue-address-row" id="location-venue-address">Toshkent shahri, Shota Rustaveli ko'chasi, 24-uy</div>
+          <div style="font-size:12.5px; color:#881337; font-weight:600; margin-top:6px;" id="location-venue-time">⏰ 2026-yil 25-oktabr, 18:00</div>
+        </div>
+
+        <!-- Embedded Interactive Yandex Map -->
+        <div style="border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,0.08);">
+          <iframe id="yandex-map-iframe" src="https://yandex.uz/map-widget/v1/?ll=69.2401,41.2995&z=15&pt=69.2401,41.2995,pm2rdm" width="100%" height="280" frameborder="0" allowfullscreen="true" style="display:block;"></iframe>
+        </div>
+
+        <!-- Navigation buttons -->
+        <div class="location-action-btns-row">
+          <a id="btn-yandex-taxi" class="btn-yandex-taxi" href="https://3.redirect.appmetrica.yandex.com/route?end-lat=41.2995&end-lon=69.2401&app=taxi" target="_blank" style="text-decoration:none;">
+            <span>🚕 Yandex Go (Taksi)</span>
+          </a>
+          <a id="btn-yandex-maps" class="btn-yandex-maps" href="https://yandex.uz/maps/?text=Yakkasaroy%20Toyxonasi" target="_blank" style="text-decoration:none;">
+            <span>🗺️ Yandex Xarita</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Royal Wedding Invitation Modal -->
+  <div id="invitation-modal" class="modal-backdrop">
+    <div class="modal-container invitation-modal-card">
+      <div style="display:flex; justify-content:flex-end; padding:12px 16px 0;">
+        <button id="close-invitation-btn" class="modal-close-round">✕</button>
+      </div>
+
+      <div class="invitation-parchment">
+        <div class="invitation-gold-seal">💌</div>
+        <div class="invitation-title-serif">TAVALLUD AYYOMI TAKLIFNOMASI</div>
+        <div class="invitation-bismillah">Bismillohir Rohmanir Rohiym</div>
+
+        <div class="invitation-body-text">
+          Hurmatli va aziz qadrdonimiz!<br><br>
+          Qalblarni birlashtirgan ikki yosh — farzandlarimiz
+          <span class="invitation-couple-names" id="invitation-couple-names">Odiljonov Abbosbek</span>
+          larning tavallud ayyomi (tug'ilgan kuni) munosabati bilan yoziladigan bayramona dasturxonimizga lutfan taklif etamiz!<br><br>
+          <span id="invitation-custom-text">Sizning samimiy duolaringiz va tashrifingiz bizning oilaviy quvonchimizga cheksiz fayz bag'ishlaydi.</span>
+        </div>
+
+        <div class="invitation-details-box">
+          <p><strong>🗓 Sana va vaqt:</strong> <span id="invitation-date-display">2026-yil 25-oktabr, 18:00</span></p>
+          <p><strong>🏛 Manzil:</strong> <span id="invitation-venue-display">«Yakkasaroy» to'yxonasi, Toshkent shahri</span></p>
+          <p style="margin-top:8px; font-style:italic; font-size:12.5px;">Ehtirom bilan: Kelin-kuyovning ota-onalari</p>
+        </div>
+
+        <div class="invitation-actions">
+          <button id="btn-celebrate-wedding" class="btn-celebrate-wedding">
+            <span>🎉 Bordim / Tabriklayman!</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas-overlay" style="display:none;"></canvas>
+
+  <!-- Scripts -->
+  <script src="assets/three.min.js"></script>
+  <script src="assets/meshopt_decoder.js"></script>
+  <script src="assets/GLTFLoader.js"></script>
+  <script src="js/avatar.js"></script>
+  <script src="js/joystick.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/museum.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
